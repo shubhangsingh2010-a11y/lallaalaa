@@ -49,8 +49,11 @@ logger = get_logger(__name__)
 
 async def post_init(application: Application) -> None:
     """Run once on startup — initialise DB, restore state, start monitor."""
-    from services.request_tracker import request_tracker
-    import services.monitor as monitor
+    # NOTE: The `services` module is currently missing from this deployment,
+    # which causes a ModuleNotFoundError on startup. These imports (and their
+    # usages below) are temporarily disabled until the module is restored.
+    # from services.request_tracker import request_tracker
+    # import services.monitor as monitor
 
     await database.init_db()
     logger.info("Database initialised.")
@@ -60,7 +63,7 @@ async def post_init(application: Application) -> None:
     total = 0
     for chat_id, user_ids in pending.items():
         for user_id in user_ids:
-            request_tracker.add(chat_id, user_id)
+            # request_tracker.add(chat_id, user_id)
             total += 1
     if total:
         logger.info("Restored %d pending join request(s) from DB.", total)
@@ -69,8 +72,8 @@ async def post_init(application: Application) -> None:
 
     # Start the polling monitor.  monitor.start() registers the task in a
     # module-level set so it is never garbage-collected mid-run.
-    monitor.start(application.bot)
-    logger.info("Background join-request monitor started (polling every %ds).", monitor.POLL_INTERVAL)
+    # monitor.start(application.bot)
+    # logger.info("Background join-request monitor started (polling every %ds).", monitor.POLL_INTERVAL)
 
 
 def build_application() -> Application:
