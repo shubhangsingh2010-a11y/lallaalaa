@@ -32,13 +32,16 @@ from telegram.ext import (
 
 import config
 import database
-from handlers.add_admin_conv import build_add_admin_conv
-from handlers.dashboard import list_admins, show_dashboard
-from handlers.error_handler import handle_error
-from handlers.join_request_handler import handle_join_request
-from handlers.member_update_handler import handle_member_update
-from handlers.my_chat_member_handler import handle_my_chat_member, handle_recheck
-from handlers.start import start
+# NOTE: The `handlers` module is currently missing from this deployment,
+# which causes a ModuleNotFoundError on startup. These imports (and their
+# usages below) are temporarily disabled until the module is restored.
+# from handlers.add_admin_conv import build_add_admin_conv
+# from handlers.dashboard import list_admins, show_dashboard
+# from handlers.error_handler import handle_error
+# from handlers.join_request_handler import handle_join_request
+# from handlers.member_update_handler import handle_member_update
+# from handlers.my_chat_member_handler import handle_my_chat_member, handle_recheck
+# from handlers.start import start
 from logger import get_logger
 
 logger = get_logger(__name__)
@@ -79,29 +82,29 @@ def build_application() -> Application:
     )
 
     # ── Core commands ─────────────────────────────────────────────────
-    app.add_handler(CommandHandler("start", start))
+    # app.add_handler(CommandHandler("start", start))
 
     # ── Bot status changes (added to / removed from channel) ──────────
-    app.add_handler(
-        ChatMemberHandler(handle_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER)
-    )
+    # app.add_handler(
+    #     ChatMemberHandler(handle_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER)
+    # )
 
     # ── Add-admin conversation (multi-step) ───────────────────────────
-    app.add_handler(build_add_admin_conv())
+    # app.add_handler(build_add_admin_conv())
 
     # ── Dashboard callbacks ───────────────────────────────────────────
-    app.add_handler(CallbackQueryHandler(show_dashboard,  pattern="^dashboard$"))
-    app.add_handler(CallbackQueryHandler(handle_recheck,  pattern=r"^recheck:-?\d+$"))
-    app.add_handler(CallbackQueryHandler(list_admins,     pattern=r"^list_admins:-?\d+$"))
+    # app.add_handler(CallbackQueryHandler(show_dashboard,  pattern="^dashboard$"))
+    # app.add_handler(CallbackQueryHandler(handle_recheck,  pattern=r"^recheck:-?\d+$"))
+    # app.add_handler(CallbackQueryHandler(list_admins,     pattern=r"^list_admins:-?\d+$"))
 
     # ── Join-request monitoring ───────────────────────────────────────
-    app.add_handler(ChatJoinRequestHandler(handle_join_request))
-    app.add_handler(
-        ChatMemberHandler(handle_member_update, ChatMemberHandler.CHAT_MEMBER)
-    )
+    # app.add_handler(ChatJoinRequestHandler(handle_join_request))
+    # app.add_handler(
+    #     ChatMemberHandler(handle_member_update, ChatMemberHandler.CHAT_MEMBER)
+    # )
 
     # ── Global error handler ──────────────────────────────────────────
-    app.add_error_handler(handle_error)
+    # app.add_error_handler(handle_error)
 
     return app
 
